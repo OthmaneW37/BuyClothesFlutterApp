@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'pages/login_page.dart';
+import 'theme.dart';
 
 
 Future<void> main() async {
@@ -20,7 +21,7 @@ class MiagedApp extends StatelessWidget {
     return MaterialApp(
       title: 'MIAGED',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
+      theme: appTheme,
       home: const LoginPage(),
     );
   }

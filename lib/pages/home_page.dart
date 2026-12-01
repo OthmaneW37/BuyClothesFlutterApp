@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/utilisateur.dart';
+import '../theme.dart';
+import 'liste_page.dart';
 
 class HomePage extends StatefulWidget {
   final Utilisateur utilisateur;
@@ -15,23 +17,39 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      const Center(child: Text('Acheter')), // US#2
+      ListePage(), // US#2
       const Center(child: Text('Panier')),  // US#4
       const Center(child: Text('Profil')),  // US#5
     ];
 
     return Scaffold(
       body: SafeArea(child: pages[_index]),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _index,
-        onTap: (i) => setState(() => _index = i),
-        selectedItemColor: Colors.red,
-        unselectedItemColor: Colors.grey,
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.attach_money), label: 'Acheter'),
-          BottomNavigationBarItem(icon: Icon(Icons.shopping_cart), label: 'Panier'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profil'),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.trait)),
+        ),
+        child: BottomNavigationBar(
+          currentIndex: _index,
+          onTap: (i) => setState(() => _index = i),
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.sell_outlined),
+              activeIcon: Icon(Icons.sell),
+              label: 'Acheter',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.shopping_bag_outlined),
+              activeIcon: Icon(Icons.shopping_bag),
+              label: 'Panier',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.person_outline),
+              activeIcon: Icon(Icons.person),
+              label: 'Profil',
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/utilisateur.dart';
+import '../models/vetement.dart';
 
 class FirestoreService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -14,5 +15,12 @@ class FirestoreService {
         .get();
     if (snap.docs.isEmpty) return null;
     return Utilisateur.fromFirestore(snap.docs.first);
+  }
+
+  /// US#2 : flux temps réel de tous les vêtements
+  Stream<List<Vetement>> vetements() {
+    return _db.collection('vetements').snapshots().map(
+          (snap) => snap.docs.map((d) => Vetement.fromFirestore(d)).toList(),
+        );
   }
 }
