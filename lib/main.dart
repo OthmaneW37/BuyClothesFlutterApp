@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
-import 'seed.dart';
+import 'pages/login_page.dart';
 
 
 Future<void> main() async {
@@ -21,9 +21,7 @@ class MiagedApp extends StatelessWidget {
       title: 'MIAGED',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
-      home: const Scaffold(
-        body: Center(child: Text('Firebase OK')),
-      ),
+      home: const LoginPage(),
     );
   }
 }

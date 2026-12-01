@@ -1,0 +1,103 @@
+import 'package:flutter/material.dart';
+import '../services/firestore_service.dart';
+import 'home_page.dart';
+
+class LoginPage extends StatefulWidget {
+  const LoginPage({super.key});
+
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  final _loginCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
+  final _service = FirestoreService();
+  bool _chargement = false;
+
+  @override
+  void dispose() {
+    _loginCtrl.dispose();
+    _passwordCtrl.dispose();
+    super.dispose();
+  }
+
+  void _message(String texte) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(texte)));
+  }
+
+  Future<void> _seConnecter() async {
+    final login = _loginCtrl.text.trim();
+    final password = _passwordCtrl.text;
+
+    // Critère #6 : champs vides -> l'app reste fonctionnelle
+    if (login.isEmpty || password.isEmpty) {
+      debugPrint('Connexion refusée : champs vides');
+      _message('Veuillez remplir les deux champs');
+      return;
+    }
+
+    setState(() => _chargement = true);
+    try {
+      final utilisateur = await _service.connexion(login, password);
+      if (!mounted) return;
+      if (utilisateur == null) {
+        // Critère #5 : log console si l'utilisateur n'existe pas
+        debugPrint('Connexion refusée : utilisateur "$login" introuvable');
+        _message('Login ou mot de passe incorrect');
+      } else {
+        debugPrint('Connexion réussie : ${utilisateur.login}');
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => HomePage(utilisateur: utilisateur),
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint('Erreur de connexion : $e');
+      if (mounted) _message('Erreur de connexion à la base');
+    } finally {
+      if (mounted) setState(() => _chargement = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('MIAGED'),
+        centerTitle: true,
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        foregroundColor: Theme.of(context).colorScheme.onPrimary,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: [
+            TextField(
+              controller: _loginCtrl,
+              decoration: const InputDecoration(labelText: 'Login'),
+              textInputAction: TextInputAction.next,
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _passwordCtrl,
+              decoration: const InputDecoration(labelText: 'Password'),
+              obscureText: true,
+              onSubmitted: (_) => _seConnecter(),
+            ),
+            const SizedBox(height: 24),
+            _chargement
+                ? const CircularProgressIndicator()
+                : ElevatedButton(
+                    onPressed: _seConnecter,
+                    child: const Text('Se connecter'),
+                  ),
+          ],
+        ),
+      ),
+    );
+  }
+}
