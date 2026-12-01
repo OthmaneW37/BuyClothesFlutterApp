@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "29695929751",
+    "project_id": "buyclothes-6c38f",
+    "storage_bucket": "buyclothes-6c38f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:29695929751:android:71299b7b254bda354ee8d2",
+        "android_client_info": {
+          "package_name": "com.example.buyclothes"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB2gMHBHBKHvoBBykvcJVhdpeucPF8t08s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
