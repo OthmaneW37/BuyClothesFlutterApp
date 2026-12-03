@@ -5,6 +5,8 @@ import '../models/utilisateur.dart';
 import '../models/vetement.dart';
 import '../services/firestore_service.dart';
 import '../theme.dart';
+import '../widgets/bouton_ajout_panier.dart';
+import '../widgets/photo_vetement.dart';
 
 class DetailPage extends StatelessWidget {
   final Vetement vetement;
@@ -14,21 +16,6 @@ class DetailPage extends StatelessWidget {
 
   /// Largeur maximale de la colonne, comme sur la liste.
   static const _largeurMax = 460.0;
-
-  Future<void> _ajouterAuPanier(BuildContext context) async {
-    final messager = ScaffoldMessenger.of(context);
-    try {
-      await FirestoreService().ajouterAuPanier(utilisateur.id, vetement);
-      messager.showSnackBar(
-        SnackBar(content: Text('${vetement.titre} ajouté au panier')),
-      );
-    } catch (e) {
-      debugPrint('Erreur ajout panier : $e');
-      messager.showSnackBar(
-        const SnackBar(content: Text("Erreur lors de l'ajout au panier")),
-      );
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -47,21 +34,7 @@ class DetailPage extends StatelessWidget {
         children: [
           AspectRatio(
             aspectRatio: 4 / 5,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: ColoredBox(
-                color: AppColors.trait,
-                child: Image.network(
-                  vetement.image,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => const Icon(
-                    Icons.image_not_supported_outlined,
-                    size: 48,
-                    color: AppColors.discret,
-                  ),
-                ),
-              ),
-            ),
+            child: PhotoVetement(vetement: vetement),
           ),
           const SizedBox(height: 20),
           Text(
@@ -95,10 +68,9 @@ class DetailPage extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: FilledButton.icon(
-                  onPressed: () => _ajouterAuPanier(context),
-                  icon: const Icon(Icons.shopping_bag_outlined),
-                  label: const Text('Ajouter au panier'),
+                child: BoutonAjoutPanier(
+                  onAjouter: () => FirestoreService()
+                      .ajouterAuPanier(utilisateur.id, vetement),
                 ),
               ),
             ],

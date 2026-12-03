@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/vetement.dart';
 import '../theme.dart';
+import 'photo_vetement.dart';
 
 /// Une entrée de la liste : photo, étiquette de prix, titre et taille.
 class VetementCard extends StatelessWidget {
@@ -17,21 +18,7 @@ class VetementCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: ColoredBox(
-                  color: AppColors.trait,
-                  child: Image.network(
-                    vetement.image,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const Icon(
-                      Icons.image_not_supported_outlined,
-                      size: 48,
-                      color: AppColors.discret,
-                    ),
-                  ),
-                ),
-              ),
+              PhotoVetement(vetement: vetement),
               Positioned(
                 right: 0,
                 bottom: 20,
