@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/utilisateur.dart';
 import '../theme.dart';
 import 'liste_page.dart';
+import 'panier_page.dart';
 
 class HomePage extends StatefulWidget {
   final Utilisateur utilisateur;
@@ -18,7 +19,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final pages = [
       ListePage(utilisateur: widget.utilisateur), // US#2
-      const Center(child: Text('Panier')),  // US#4
+      PanierPage(utilisateur: widget.utilisateur), // US#4
       const Center(child: Text('Profil')),  // US#5
     ];
 
