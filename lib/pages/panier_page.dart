@@ -71,7 +71,7 @@ class _PanierPageState extends State<PanierPage> {
                 ),
                 Expanded(
                   child: articles.isEmpty
-                      ? const Center(child: Text('Votre panier est vide'))
+                      ? const _PanierVide()
                       : ListView.separated(
                           padding: EdgeInsets.symmetric(horizontal: marge),
                           itemCount: articles.length,
@@ -90,6 +90,33 @@ class _PanierPageState extends State<PanierPage> {
           },
         );
       },
+    );
+  }
+}
+
+class _PanierVide extends StatelessWidget {
+  const _PanierVide();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(24),
+        child: Column(
+          children: [
+            Icon(Icons.shopping_bag_outlined,
+                size: 64, color: AppColors.discret),
+            SizedBox(height: 16),
+            Text('Votre panier est vide', style: TextStyle(fontSize: 18)),
+            SizedBox(height: 4),
+            Text(
+              'Parcourez l’onglet « Acheter » pour le remplir.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.discret),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
