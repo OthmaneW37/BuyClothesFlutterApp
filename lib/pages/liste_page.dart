@@ -38,6 +38,8 @@ class ListePage extends StatelessWidget {
             // La marge centre la colonne tout en laissant défiler toute la page.
             final marge = max(24.0, (contraintes.maxWidth - _largeurMax) / 2);
             return ListView.separated(
+              // Retrouve la position après un passage par un autre onglet.
+              key: const PageStorageKey('liste'),
               padding: EdgeInsets.fromLTRB(marge, 24, marge, 32),
               itemCount: vetements.length + 1, // +1 pour l'en-tête
               separatorBuilder: (_, _) => const SizedBox(height: 32),
@@ -75,12 +77,12 @@ class _EnTete extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'MIAGED',
-          style: TextStyle(
+        Text(
+          nomApp.toUpperCase(),
+          style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
-            letterSpacing: 6,
+            letterSpacing: 4,
             color: AppColors.accent,
           ),
         ),
