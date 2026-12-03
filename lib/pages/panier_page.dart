@@ -50,7 +50,7 @@ class _PanierPageState extends State<PanierPage> {
           return const Center(child: CircularProgressIndicator());
         }
         final articles = snapshot.data!;
-        final total = articles.fold(0.0, (somme, a) => somme + a.prix);
+        final total = articles.fold(0.0, (somme, a) => somme + a.prix * a.quantite);
 
         return LayoutBuilder(
           builder: (context, contraintes) {
@@ -138,11 +138,11 @@ class _LignePanier extends StatelessWidget {
                       fontSize: 16, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 4),
-                Text('Taille ${article.taille}',
+                Text('Taille ${article.taille} · Quantité ${article.quantite}',
                     style: const TextStyle(color: AppColors.discret)),
                 const SizedBox(height: 4),
                 Text(
-                  _formatPrix(article.prix),
+                  _formatPrix(article.prix * article.quantite),
                   style: const TextStyle(
                       fontWeight: FontWeight.w700, color: AppColors.accent),
                 ),

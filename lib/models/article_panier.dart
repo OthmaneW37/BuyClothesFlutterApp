@@ -6,6 +6,7 @@ class ArticlePanier {
   final String titre;
   final String taille;
   final double prix;
+  final int quantite;
   final String image;
   final DateTime? ajouteLe;
 
@@ -14,6 +15,7 @@ class ArticlePanier {
     required this.titre,
     required this.taille,
     required this.prix,
+    required this.quantite,
     required this.image,
     this.ajouteLe,
   });
@@ -26,6 +28,8 @@ class ArticlePanier {
       titre: data['titre'] as String? ?? '',
       taille: data['taille']?.toString() ?? '',
       prix: (data['prix'] as num?)?.toDouble() ?? 0,
+      // Les articles ajoutés avant le choix de quantité comptent pour 1.
+      quantite: (data['quantite'] as num?)?.toInt() ?? 1,
       image: data['image'] as String? ?? '',
       // Nul un court instant, le temps que le serveur fixe la date.
       ajouteLe: (data['ajouteLe'] as Timestamp?)?.toDate(),
