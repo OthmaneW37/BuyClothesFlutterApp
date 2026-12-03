@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/article_panier.dart';
+import '../models/profil.dart';
 import '../models/utilisateur.dart';
 import '../models/vetement.dart';
 
@@ -16,6 +17,20 @@ class FirestoreService {
         .get();
     if (snap.docs.isEmpty) return null;
     return Utilisateur.fromFirestore(snap.docs.first);
+  }
+
+  /// US#5 : lit le profil en base
+  Future<Profil> lireProfil(String userId) async {
+    final doc = await _db.collection('utilisateurs').doc(userId).get();
+    return Profil.fromFirestore(doc);
+  }
+
+  /// US#5 : enregistre le profil (le login n'est jamais modifié)
+  Future<void> enregistrerProfil(String userId, Profil profil) {
+    return _db
+        .collection('utilisateurs')
+        .doc(userId)
+        .update(profil.toFirestore());
   }
 
   /// US#2 : flux temps réel de tous les vêtements

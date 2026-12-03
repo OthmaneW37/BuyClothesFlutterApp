@@ -3,6 +3,7 @@ import '../models/utilisateur.dart';
 import '../theme.dart';
 import 'liste_page.dart';
 import 'panier_page.dart';
+import 'profil_page.dart';
 
 class HomePage extends StatefulWidget {
   final Utilisateur utilisateur;
@@ -20,7 +21,7 @@ class _HomePageState extends State<HomePage> {
     final pages = [
       ListePage(utilisateur: widget.utilisateur), // US#2
       PanierPage(utilisateur: widget.utilisateur), // US#4
-      const Center(child: Text('Profil')),  // US#5
+      ProfilPage(utilisateur: widget.utilisateur), // US#5
     ];
 
     return Scaffold(
