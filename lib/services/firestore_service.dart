@@ -23,4 +23,17 @@ class FirestoreService {
           (snap) => snap.docs.map((d) => Vetement.fromFirestore(d)).toList(),
         );
   }
+
+  /// US#3 : ajoute un vêtement au panier de l'utilisateur
+  Future<void> ajouterAuPanier(String userId, Vetement v) {
+    return _db.collection('panier').add({
+      'userId': userId,
+      'vetementId': v.id,
+      'titre': v.titre,
+      'taille': v.taille,
+      'prix': v.prix,
+      'image': v.image,
+      'ajouteLe': FieldValue.serverTimestamp(),
+    });
+  }
 }

@@ -17,7 +17,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      ListePage(), // US#2
+      ListePage(utilisateur: widget.utilisateur), // US#2
       const Center(child: Text('Panier')),  // US#4
       const Center(child: Text('Profil')),  // US#5
     ];

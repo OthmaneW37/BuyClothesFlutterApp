@@ -1,13 +1,16 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../models/utilisateur.dart';
 import '../models/vetement.dart';
 import '../services/firestore_service.dart';
 import '../theme.dart';
 import '../widgets/vetement_card.dart';
+import 'detail_page.dart';
 
 class ListePage extends StatelessWidget {
-  ListePage({super.key});
+  final Utilisateur utilisateur;
+  ListePage({super.key, required this.utilisateur});
 
   final _service = FirestoreService();
 
@@ -42,7 +45,16 @@ class ListePage extends StatelessWidget {
                 if (i == 0) return _EnTete(nombre: vetements.length);
                 return InkWell(
                   borderRadius: BorderRadius.circular(20),
-                  onTap: () {}, // US#3 : ouvrir le détail du vêtement
+                  // US#3 : ouvrir le détail du vêtement
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => DetailPage(
+                        vetement: vetements[i - 1],
+                        utilisateur: utilisateur,
+                      ),
+                    ),
+                  ),
                   child: VetementCard(vetement: vetements[i - 1]),
                 );
               },
