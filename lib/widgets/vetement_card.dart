@@ -44,7 +44,7 @@ class VetementCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            _PastilleTaille(taille: vetement.taille),
+            _PastilleTaille(taille: vetement.resumeTailles),
           ],
         ),
       ],
@@ -89,7 +89,7 @@ class _PastilleTaille extends StatelessWidget {
         borderRadius: BorderRadius.circular(30),
       ),
       child: Text(
-        'Taille $taille',
+        'Tailles $taille',
         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
       ),
     );
