@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/firestore_service.dart';
+import '../theme.dart';
 import 'home_page.dart';
 
 class LoginPage extends StatefulWidget {
@@ -67,35 +68,62 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Boutique vêtements'),
+        title: const Text(nomApp),
         centerTitle: true,
-        backgroundColor: Theme.of(context).colorScheme.primary,
-        foregroundColor: Theme.of(context).colorScheme.onPrimary,
+        backgroundColor: AppColors.fond,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            TextField(
-              controller: _loginCtrl,
-              decoration: const InputDecoration(labelText: 'Login'),
-              textInputAction: TextInputAction.next,
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _passwordCtrl,
-              decoration: const InputDecoration(labelText: 'Password'),
-              obscureText: true,
-              onSubmitted: (_) => _seConnecter(),
-            ),
-            const SizedBox(height: 24),
-            _chargement
-                ? const CircularProgressIndicator()
-                : ElevatedButton(
-                    onPressed: _seConnecter,
-                    child: const Text('Se connecter'),
+      body: Center(
+        // Défile quand le clavier ou un petit écran réduit la place.
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 412),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Bienvenue',
+                  style: TextStyle(
+                    fontSize: 38,
+                    fontWeight: FontWeight.w300,
+                    letterSpacing: -1,
                   ),
-          ],
+                ),
+                const Text(
+                  'Connectez-vous pour continuer',
+                  style: TextStyle(color: AppColors.discret),
+                ),
+                const SizedBox(height: 32),
+                TextField(
+                  controller: _loginCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Login',
+                    prefixIcon: Icon(Icons.person_outline),
+                    border: OutlineInputBorder(),
+                  ),
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _passwordCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Password',
+                    prefixIcon: Icon(Icons.lock_outline),
+                    border: OutlineInputBorder(),
+                  ),
+                  obscureText: true,
+                  onSubmitted: (_) => _seConnecter(),
+                ),
+                const SizedBox(height: 24),
+                _chargement
+                    ? const Center(child: CircularProgressIndicator())
+                    : FilledButton(
+                        onPressed: _seConnecter,
+                        child: const Text('Se connecter'),
+                      ),
+              ],
+            ),
+          ),
         ),
       ),
     );
