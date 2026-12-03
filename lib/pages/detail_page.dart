@@ -31,8 +31,10 @@ class _DetailPageState extends State<DetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final marge =
-        max(24.0, (MediaQuery.sizeOf(context).width - _largeurMax) / 2);
+    final ecran = MediaQuery.sizeOf(context);
+    final marge = max(24.0, (ecran.width - _largeurMax) / 2);
+    // La photo laisse la place au choix de la taille et de la quantité.
+    final hauteurPhoto = min(ecran.height * 0.4, 520.0);
 
     return Scaffold(
       appBar: AppBar(
@@ -44,8 +46,8 @@ class _DetailPageState extends State<DetailPage> {
       body: ListView(
         padding: EdgeInsets.fromLTRB(marge, 8, marge, 24),
         children: [
-          AspectRatio(
-            aspectRatio: 4 / 5,
+          SizedBox(
+            height: hauteurPhoto,
             child: PhotoVetement(vetement: vetement),
           ),
           const SizedBox(height: 20),
@@ -63,10 +65,6 @@ class _DetailPageState extends State<DetailPage> {
             ),
           ),
           const SizedBox(height: 20),
-          _Caracteristique(libelle: 'Catégorie', valeur: vetement.categorie),
-          _Caracteristique(libelle: 'Marque', valeur: vetement.marque),
-          const Divider(color: AppColors.trait, height: 1),
-          const SizedBox(height: 16),
           const Text('Taille', style: TextStyle(color: AppColors.discret)),
           const SizedBox(height: 8),
           Wrap(
@@ -111,6 +109,9 @@ class _DetailPageState extends State<DetailPage> {
               ),
             ],
           ),
+          const SizedBox(height: 20),
+          _Caracteristique(libelle: 'Catégorie', valeur: vetement.categorie),
+          _Caracteristique(libelle: 'Marque', valeur: vetement.marque),
         ],
       ),
       // Les boutons restent visibles pendant le défilement.
