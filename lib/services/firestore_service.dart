@@ -25,17 +25,26 @@ class FirestoreService {
         );
   }
 
-  /// US#3 : ajoute un vêtement au panier de l'utilisateur
-  Future<void> ajouterAuPanier(String userId, Vetement v) {
-    return _db.collection('panier').add({
+  /// US#3 : ajoute un vêtement au panier, dans la taille et la quantité
+  /// choisies. Le même vêtement dans la même taille cumule les quantités.
+  Future<void> ajouterAuPanier(
+    String userId,
+    Vetement v, {
+    required String taille,
+    required int quantite,
+  }) {
+    // Un identifiant Firestore ne peut pas contenir « / ».
+    final id = '${userId}_${v.id}_${taille.replaceAll('/', '-')}';
+    return _db.collection('panier').doc(id).set({
       'userId': userId,
       'vetementId': v.id,
       'titre': v.titre,
-      'taille': v.taille,
+      'taille': taille,
+      'quantite': FieldValue.increment(quantite),
       'prix': v.prix,
       'image': v.image,
       'ajouteLe': FieldValue.serverTimestamp(),
-    });
+    }, SetOptions(merge: true));
   }
 
   /// US#4 : flux temps réel du panier d'un utilisateur, dans l'ordre d'ajout

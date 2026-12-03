@@ -8,14 +8,26 @@ import '../theme.dart';
 import '../widgets/bouton_ajout_panier.dart';
 import '../widgets/photo_vetement.dart';
 
-class DetailPage extends StatelessWidget {
+class DetailPage extends StatefulWidget {
   final Vetement vetement;
   final Utilisateur utilisateur;
   const DetailPage(
       {super.key, required this.vetement, required this.utilisateur});
 
+  @override
+  State<DetailPage> createState() => _DetailPageState();
+}
+
+class _DetailPageState extends State<DetailPage> {
   /// Largeur maximale de la colonne, comme sur la liste.
   static const _largeurMax = 460.0;
+  static const _quantiteMax = 10;
+
+  late final Vetement vetement = widget.vetement;
+  late String _taille = vetement.tailles.contains(vetement.taille)
+      ? vetement.taille
+      : vetement.tailles.first;
+  int _quantite = 1;
 
   @override
   Widget build(BuildContext context) {
@@ -52,8 +64,53 @@ class DetailPage extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           _Caracteristique(libelle: 'Catégorie', valeur: vetement.categorie),
-          _Caracteristique(libelle: 'Taille', valeur: vetement.taille),
           _Caracteristique(libelle: 'Marque', valeur: vetement.marque),
+          const Divider(color: AppColors.trait, height: 1),
+          const SizedBox(height: 16),
+          const Text('Taille', style: TextStyle(color: AppColors.discret)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final taille in vetement.tailles)
+                ChoiceChip(
+                  label: Text(taille),
+                  selected: taille == _taille,
+                  onSelected: (_) => setState(() => _taille = taille),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              const Text('Quantité',
+                  style: TextStyle(color: AppColors.discret)),
+              const Spacer(),
+              IconButton.outlined(
+                tooltip: 'Diminuer',
+                onPressed:
+                    _quantite > 1 ? () => setState(() => _quantite--) : null,
+                icon: const Icon(Icons.remove),
+              ),
+              SizedBox(
+                width: 40,
+                child: Text(
+                  '$_quantite',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.w600),
+                ),
+              ),
+              IconButton.outlined(
+                tooltip: 'Augmenter',
+                onPressed: _quantite < _quantiteMax
+                    ? () => setState(() => _quantite++)
+                    : null,
+                icon: const Icon(Icons.add),
+              ),
+            ],
+          ),
         ],
       ),
       // Les boutons restent visibles pendant le défilement.
@@ -69,8 +126,14 @@ class DetailPage extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: BoutonAjoutPanier(
-                  onAjouter: () => FirestoreService()
-                      .ajouterAuPanier(utilisateur.id, vetement),
+                  onAjouter: () => FirestoreService().ajouterAuPanier(
+                    widget.utilisateur.id,
+                    vetement,
+                    taille: _taille,
+                    quantite: _quantite,
+                  ),
+                  // Retour à la liste, à l'endroit où on l'avait laissée.
+                  onTermine: () => Navigator.pop(context),
                 ),
               ),
             ],
