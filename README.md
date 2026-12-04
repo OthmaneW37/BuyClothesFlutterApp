@@ -2,12 +2,26 @@
 
 Application d'achat de vêtements réalisée avec Flutter et Firebase (Firestore). La catégorie d'un nouveau vêtement est détectée par IA à partir de sa photo (Gemini, via Firebase AI Logic).
 
+Réalisé par Othmane Moussawi, M2 MIAGE, année 2026-2027.
+
 ## Comptes de test
 
 | Login | Password |
 |---|---|
 | `user1` | `password1` |
 | `user2` | `password2` |
+
+Les deux comptes existent dans la collection `utilisateurs` de la base Firestore du projet.
+
+## Captures d'écran
+
+| Connexion (US#1) | Liste (US#2) | Détail (US#3) |
+|---|---|---|
+| <img src="docs/captures/1-login.png" width="230" alt="Écran de connexion"> | <img src="docs/captures/2-liste.png" width="230" alt="Liste des vêtements"> | <img src="docs/captures/3-detail.png" width="230" alt="Détail d'un vêtement"> |
+
+| Panier (US#4) | Profil (US#5) | Ajout d'un vêtement (US#6) |
+|---|---|---|
+| <img src="docs/captures/4-panier.png" width="230" alt="Panier et total"> | <img src="docs/captures/5-profil.png" width="230" alt="Profil utilisateur"> | <img src="docs/captures/6-ajout-sweat.png" width="230" alt="Catégorie détectée à l'ajout"> |
 
 ## Lancer l'application
 
@@ -49,7 +63,19 @@ Non réalisé : le paiement, volontairement absent (critère 4 de l'US#4).
 - **Catégories possibles :** Haut, Pantalon, Short, Robe, Jupe, Veste, Chaussures, Accessoire et Autre. Un schéma de réponse (`text/x.enum`) oblige le modèle à répondre par l'une de ces valeurs.
 - **Erreurs :** délai maximal de 30 secondes et réponse inattendue refusée. L'utilisateur voit un message et peut relancer la détection.
 - **Code :** `lib/services/detecteur_gemini.dart`. La page passe par l'interface `DetecteurCategorie`, qui permet de remplacer Gemini par un modèle local sans modifier le formulaire.
-- **Images de test :** n'importe quelle photo de vêtement au format JPEG, PNG ou WebP.
+- **Formats acceptés :** JPEG, PNG ou WebP.
+
+### Images utilisées pour tester l'IA
+
+Les photos sont dans [`docs/ia/`](docs/ia). Chacune a été envoyée depuis le formulaire « Ajouter un vêtement » ; la catégorie obtenue est celle affichée dans l'application.
+
+| Image envoyée | Catégorie détectée | Système de tailles proposé | Résultat dans l'application |
+|---|---|---|---|
+| <img src="docs/ia/chaussures.jpg" width="150" alt="Baskets"> | Chaussures | Pointures (36 à 46) | <img src="docs/captures/6-ajout-chaussures.png" width="170" alt="Résultat : Chaussures"> |
+| <img src="docs/ia/casquette.jpg" width="150" alt="Casquette"> | Accessoire | Taille unique | <img src="docs/captures/6-ajout-casquette.png" width="170" alt="Résultat : Accessoire"> |
+| <img src="docs/ia/sweat.jpg" width="150" alt="Sweat à capuche"> | Haut | Lettres (XS à XXL) | <img src="docs/captures/6-ajout-sweat.png" width="170" alt="Résultat : Haut"> |
+
+Pour refaire le test : se connecter, ouvrir **Profil → Ajouter un vêtement**, puis choisir l'une de ces images.
 
 ## Données Firestore
 
@@ -77,7 +103,7 @@ Lancer les tests : `flutter test`.
 ## Limites connues
 
 - Les mots de passe sont stockés et comparés en clair, comme dans le modèle de données du TP. Une vraie application utiliserait Firebase Authentication.
-- Sans Firebase Authentication, les règles Firestore ne peuvent pas limiter l'accès aux données de chaque utilisateur.
+- Sans Firebase Authentication, les règles Firestore ne peuvent pas limiter l'accès aux données de chaque utilisateur. Elles autorisent la lecture et l'écriture jusqu'au 30 juin 2027.
 - App Check n'est pas imposé pour Firebase AI Logic.
 - Les images ajoutées sont enregistrées en base64 dans Firestore (600 Ko au maximum), sans Firebase Storage.
 - Le prix saisi à l'ajout est un nombre entier, car l'énoncé n'accepte que des chiffres.
