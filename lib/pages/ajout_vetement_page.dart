@@ -1,10 +1,11 @@
 import 'dart:convert';
-import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../models/grille_tailles.dart';
+import '../models/vetement.dart';
 import '../services/detecteur_categorie.dart';
 import '../services/detecteur_gemini.dart';
 import '../services/firestore_service.dart';
@@ -12,19 +13,22 @@ import '../theme.dart';
 
 /// US#6 : formulaire d'ajout d'un vêtement.
 class AjoutVetementPage extends StatefulWidget {
-  const AjoutVetementPage({super.key});
+  /// Remplaçables, par exemple par un modèle local ou dans les tests.
+  final DetecteurCategorie? detecteur;
+  final ImagePicker? selecteurImage;
+  const AjoutVetementPage({super.key, this.detecteur, this.selecteurImage});
 
   @override
   State<AjoutVetementPage> createState() => _AjoutVetementPageState();
 }
 
 class _AjoutVetementPageState extends State<AjoutVetementPage> {
-  static const _largeurMax = 460.0;
-
   /// Un document Firestore est limité à 1 Mo, et le base64 ajoute un tiers.
   static const _tailleMaxImage = 600 * 1024;
 
-  final DetecteurCategorie _detecteur = DetecteurGemini();
+  late final DetecteurCategorie _detecteur =
+      widget.detecteur ?? DetecteurGemini();
+  late final ImagePicker _selecteur = widget.selecteurImage ?? ImagePicker();
   final _formulaire = GlobalKey<FormState>();
   final _titre = TextEditingController();
   final _categorie = TextEditingController();
@@ -52,8 +56,7 @@ class _AjoutVetementPageState extends State<AjoutVetementPage> {
   }
 
   void _message(String texte) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(texte)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texte)));
   }
 
   void _appliquerGrille(GrilleTailles grille) {
@@ -72,7 +75,7 @@ class _AjoutVetementPageState extends State<AjoutVetementPage> {
   }
 
   Future<void> _choisirImage() async {
-    final fichier = await ImagePicker().pickImage(
+    final fichier = await _selecteur.pickImage(
       source: ImageSource.gallery,
       maxWidth: 800,
       maxHeight: 1000,
@@ -127,13 +130,16 @@ class _AjoutVetementPageState extends State<AjoutVetementPage> {
     setState(() => _enregistrement = true);
     try {
       await FirestoreService().ajouterVetement(
-        titre: _titre.text.trim(),
-        categorie: _categorie.text,
-        // Dans l'ordre de la grille, quel que soit l'ordre des clics.
-        tailles: _grille.tailles.where(_tailles.contains).toList(),
-        marque: _marque.text.trim(),
-        prix: int.parse(_prix.text),
-        image: 'data:$_typeMime;base64,${base64Encode(_image!)}',
+        Vetement(
+          id: '', // attribué par Firestore
+          titre: _titre.text.trim(),
+          categorie: _categorie.text,
+          // Dans l'ordre de la grille, quel que soit l'ordre des clics.
+          tailles: _grille.tailles.where(_tailles.contains).toList(),
+          marque: _marque.text.trim(),
+          prix: int.parse(_prix.text).toDouble(),
+          image: 'data:$_typeMime;base64,${base64Encode(_image!)}',
+        ),
       );
       if (!mounted) return;
       _message('Vêtement ajouté');
@@ -202,13 +208,21 @@ class _AjoutVetementPageState extends State<AjoutVetementPage> {
               : Stack(
                   fit: StackFit.expand,
                   children: [
-                    Image.memory(_image!, fit: BoxFit.contain),
+                    Image.memory(
+                      _image!,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => const Center(
+                        child: Icon(Icons.image_not_supported_outlined),
+                      ),
+                    ),
                     Positioned(
                       right: 12,
                       bottom: 12,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.surface,
                           borderRadius: BorderRadius.circular(30),
@@ -290,10 +304,13 @@ class _AjoutVetementPageState extends State<AjoutVetementPage> {
                         for (final t in _grille.tailles)
                           FilterChip(
                             label: Text(
-                                t == tailleUnique ? 'Taille unique' : t),
+                              t == tailleUnique ? 'Taille unique' : t,
+                            ),
                             selected: _tailles.contains(t),
-                            onSelected: (coche) => modifier(() =>
-                                coche ? _tailles.add(t) : _tailles.remove(t)),
+                            onSelected: (coche) => modifier(
+                              () =>
+                                  coche ? _tailles.add(t) : _tailles.remove(t),
+                            ),
                           ),
                       ],
                     ),
@@ -301,11 +318,14 @@ class _AjoutVetementPageState extends State<AjoutVetementPage> {
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
-                          onPressed: () => modifier(() => _tailles = toutCoche
-                              ? {}
-                              : {..._grille.tailles}),
-                          child:
-                              Text(toutCoche ? 'Tout décocher' : 'Tout cocher'),
+                          onPressed: () => modifier(
+                            () => _tailles = toutCoche
+                                ? {}
+                                : {..._grille.tailles},
+                          ),
+                          child: Text(
+                            toutCoche ? 'Tout décocher' : 'Tout cocher',
+                          ),
                         ),
                       ),
                   ],
@@ -320,8 +340,7 @@ class _AjoutVetementPageState extends State<AjoutVetementPage> {
 
   @override
   Widget build(BuildContext context) {
-    final marge =
-        max(24.0, (MediaQuery.sizeOf(context).width - _largeurMax) / 2);
+    final marge = margeLaterale(MediaQuery.sizeOf(context).width);
 
     return Scaffold(
       appBar: AppBar(
@@ -337,14 +356,16 @@ class _AjoutVetementPageState extends State<AjoutVetementPage> {
             children: [
               _zoneImage(),
               const SizedBox(height: 20),
-              _champ('Titre', _titre,
-                  majuscules: TextCapitalization.sentences),
+              _champ('Titre', _titre, majuscules: TextCapitalization.sentences),
               // Non éditable : rempli par la détection.
-              _champ('Catégorie', _categorie,
-                  lectureSeule: true,
-                  aide: _detection
-                      ? 'Détection en cours…'
-                      : 'Remplie automatiquement à partir de l’image'),
+              _champ(
+                'Catégorie',
+                _categorie,
+                lectureSeule: true,
+                aide: _detection
+                    ? 'Détection en cours…'
+                    : 'Remplie automatiquement à partir de l’image',
+              ),
               if (_image != null && !_detection && _categorie.text.isEmpty)
                 TextButton.icon(
                   onPressed: _detecterCategorie,
@@ -352,8 +373,7 @@ class _AjoutVetementPageState extends State<AjoutVetementPage> {
                   label: const Text('Relancer la détection'),
                 ),
               _zoneTailles(),
-              _champ('Marque', _marque,
-                  majuscules: TextCapitalization.words),
+              _champ('Marque', _marque, majuscules: TextCapitalization.words),
               _champ(
                 'Prix',
                 _prix,

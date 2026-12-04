@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../models/article_panier.dart';
 import '../models/profil.dart';
 import '../models/utilisateur.dart';
@@ -34,27 +35,16 @@ class FirestoreService {
   }
 
   /// US#6 : ajoute un vêtement à la vente
-  Future<void> ajouterVetement({
-    required String titre,
-    required String categorie,
-    required List<String> tailles,
-    required String marque,
-    required int prix,
-    required String image,
-  }) {
-    return _db.collection('vetements').add({
-      'titre': titre,
-      'categorie': categorie,
-      'tailles': tailles,
-      'marque': marque,
-      'prix': prix,
-      'image': image,
-    });
+  Future<void> ajouterVetement(Vetement vetement) {
+    return _db.collection('vetements').add(vetement.toFirestore());
   }
 
   /// US#2 : flux temps réel de tous les vêtements
   Stream<List<Vetement>> vetements() {
-    return _db.collection('vetements').snapshots().map(
+    return _db
+        .collection('vetements')
+        .snapshots()
+        .map(
           (snap) => snap.docs.map((d) => Vetement.fromFirestore(d)).toList(),
         );
   }
@@ -88,13 +78,15 @@ class FirestoreService {
         .where('userId', isEqualTo: userId)
         .snapshots()
         .map((snap) {
-      final articles = snap.docs.map(ArticlePanier.fromFirestore).toList();
-      // Tri côté application : évite de créer un index composite.
-      final maintenant = DateTime.now();
-      articles.sort((a, b) =>
-          (a.ajouteLe ?? maintenant).compareTo(b.ajouteLe ?? maintenant));
-      return articles;
-    });
+          final articles = snap.docs.map(ArticlePanier.fromFirestore).toList();
+          // Tri côté application : évite de créer un index composite.
+          final maintenant = DateTime.now();
+          articles.sort(
+            (a, b) =>
+                (a.ajouteLe ?? maintenant).compareTo(b.ajouteLe ?? maintenant),
+          );
+          return articles;
+        });
   }
 
   /// US#4 : retire un article du panier

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../theme.dart';
 
 /// Image d'un vêtement : adresse web, ou image enregistrée dans la base
@@ -38,8 +39,11 @@ class _ImageVetementState extends State<ImageVetement> {
     return SizedBox(
       width: widget.width,
       height: widget.height,
-      child: const Icon(Icons.image_not_supported_outlined,
-          size: 40, color: AppColors.discret),
+      child: const Icon(
+        Icons.image_not_supported_outlined,
+        size: 40,
+        color: AppColors.discret,
+      ),
     );
   }
 
@@ -47,17 +51,21 @@ class _ImageVetementState extends State<ImageVetement> {
   Widget build(BuildContext context) {
     final octets = _octets;
     if (octets != null) {
-      return Image.memory(octets,
-          width: widget.width,
-          height: widget.height,
-          fit: BoxFit.cover,
-          gaplessPlayback: true,
-          errorBuilder: _erreur);
-    }
-    return Image.network(widget.source,
+      return Image.memory(
+        octets,
         width: widget.width,
         height: widget.height,
         fit: BoxFit.cover,
-        errorBuilder: _erreur);
+        gaplessPlayback: true,
+        errorBuilder: _erreur,
+      );
+    }
+    return Image.network(
+      widget.source,
+      width: widget.width,
+      height: widget.height,
+      fit: BoxFit.cover,
+      errorBuilder: _erreur,
+    );
   }
 }
