@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../services/firestore_service.dart';
 import '../theme.dart';
 import 'home_page.dart';
@@ -24,11 +25,12 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _message(String texte) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(texte)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texte)));
   }
 
   Future<void> _seConnecter() async {
+    // Entrée pressée deux fois : une seule requête.
+    if (_chargement) return;
     final login = _loginCtrl.text.trim();
     final password = _passwordCtrl.text;
 
@@ -51,9 +53,7 @@ class _LoginPageState extends State<LoginPage> {
         debugPrint('Connexion réussie : ${utilisateur.login}');
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-            builder: (_) => HomePage(utilisateur: utilisateur),
-          ),
+          MaterialPageRoute(builder: (_) => HomePage(utilisateur: utilisateur)),
         );
       }
     } catch (e) {
@@ -81,14 +81,7 @@ class _LoginPageState extends State<LoginPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Bienvenue',
-                  style: TextStyle(
-                    fontSize: 38,
-                    fontWeight: FontWeight.w300,
-                    letterSpacing: -1,
-                  ),
-                ),
+                const Text('Bienvenue', style: styleTitrePage),
                 const Text(
                   'Connectez-vous pour continuer',
                   style: TextStyle(color: AppColors.discret),
