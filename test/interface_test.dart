@@ -1,6 +1,8 @@
 // Tests d'interface qui ne nécessitent pas de connexion à Firebase.
+import 'package:buyclothes/models/grille_tailles.dart';
 import 'package:buyclothes/models/utilisateur.dart';
 import 'package:buyclothes/models/vetement.dart';
+import 'package:buyclothes/pages/ajout_vetement_page.dart';
 import 'package:buyclothes/pages/detail_page.dart';
 import 'package:buyclothes/theme.dart';
 import 'package:buyclothes/widgets/bouton_ajout_panier.dart';
@@ -93,5 +95,52 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(ajouts, 1);
     expect(fini, isTrue);
+  });
+
+  test('libellé des tailles dans la liste', () {
+    Vetement avec(List<String> tailles) => Vetement(
+          id: 'x', titre: '', categorie: '', taille: '', tailles: tailles,
+          marque: '', prix: 0, image: '');
+    expect(avec(['Unique']).libelleTailles, 'Taille unique');
+    expect(avec(['M']).libelleTailles, 'Taille M');
+    expect(avec(['S', 'L']).libelleTailles, 'Tailles S · L');
+    expect(avec(['36', '38', '40', '42']).libelleTailles, 'Tailles 36 – 42');
+  });
+
+  testWidgets('ajout : tailles à cocher selon le système choisi',
+      (tester) async {
+    ecran(tester, const Size(500, 2000));
+    await tester.pumpWidget(app(const AjoutVetementPage()));
+    bool coche(String texte) => tester
+        .widget<FilterChip>(find.widgetWithText(FilterChip, texte))
+        .selected;
+
+    // Aucune taille cochée : refusé.
+    await tester.tap(find.text('Valider'));
+    await tester.pump();
+    expect(find.text('Cochez au moins une taille'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilterChip, 'M'));
+    await tester.pump();
+    expect(coche('M'), isTrue);
+    expect(find.text('Cochez au moins une taille'), findsNothing);
+
+    await tester.tap(find.text('Tout cocher'));
+    await tester.pump();
+    expect(GrilleTailles.lettres.tailles.every(coche), isTrue);
+
+    // Changer de système remplace la grille et vide les cases.
+    await tester.tap(find.byType(DropdownButtonFormField<GrilleTailles>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(GrilleTailles.pointures.libelle).last);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(FilterChip, 'M'), findsNothing);
+    expect(coche('42'), isFalse);
+
+    await tester.tap(find.byType(DropdownButtonFormField<GrilleTailles>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(GrilleTailles.unique.libelle).last);
+    await tester.pumpAndSettle();
+    expect(coche('Taille unique'), isTrue);
   });
 }
