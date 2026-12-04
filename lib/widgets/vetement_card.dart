@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../models/vetement.dart';
 import '../theme.dart';
+import '../utils/format.dart';
 import 'photo_vetement.dart';
 
 /// Une entrée de la liste : photo, étiquette de prix, titre et taille.
@@ -65,7 +67,7 @@ class _EtiquettePrix extends StatelessWidget {
         borderRadius: BorderRadius.horizontal(left: Radius.circular(30)),
       ),
       child: Text(
-        '${prix.toStringAsFixed(2).replaceAll('.', ',')} €',
+        formatPrix(prix),
         style: const TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.w700,

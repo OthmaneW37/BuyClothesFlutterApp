@@ -1,10 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import 'grille_tailles.dart';
+import 'lecture.dart';
 
 class Vetement {
   final String id;
   final String titre;
   final String categorie;
+
+  /// Ancien champ à taille unique, gardé pour les premiers vêtements.
   final String taille;
 
   /// Tailles proposées au choix.
@@ -17,7 +21,7 @@ class Vetement {
     required this.id,
     required this.titre,
     required this.categorie,
-    required this.taille,
+    this.taille = '',
     required this.tailles,
     required this.marque,
     required this.prix,
@@ -26,39 +30,45 @@ class Vetement {
 
   factory Vetement.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data()!;
-    final taille = data['taille']?.toString() ?? '';
+    final taille = lireTexte(data['taille']).trim();
     return Vetement(
       id: doc.id,
-      titre: data['titre'] as String? ?? '',
-      categorie: data['categorie'] as String? ?? '',
+      titre: lireTexte(data['titre']),
+      categorie: lireTexte(data['categorie']),
       taille: taille,
       tailles: _lireTailles(data['tailles'], taille),
-      marque: data['marque'] as String? ?? '',
-      prix: (data['prix'] as num?)?.toDouble() ?? 0,
-      image: data['image'] as String? ?? '',
+      marque: lireTexte(data['marque']),
+      prix: lireNombre(data['prix']),
+      image: lireTexte(data['image']),
     );
   }
 
-  /// Le champ `tailles` (tableau) de Firestore. Les anciens vêtements, qui
-  /// n'ont qu'une `taille`, reçoivent une grille standard.
+  Map<String, dynamic> toFirestore() => {
+    'titre': titre,
+    'categorie': categorie,
+    if (taille.isNotEmpty) 'taille': taille,
+    'tailles': tailles,
+    'marque': marque,
+    'prix': prix,
+    'image': image,
+  };
+
+  /// Le champ `tailles` (tableau) de Firestore. Un ancien vêtement, qui n'a
+  /// qu'une `taille`, ne propose que celle-ci : rien n'est inventé.
   static List<String> _lireTailles(Object? champ, String taille) {
-    if (champ is List && champ.isNotEmpty) {
-      return champ.map((t) => t.toString()).toList();
-    }
-    final standard = int.tryParse(taille) != null
-        ? GrilleTailles.chiffres.tailles
-        : GrilleTailles.lettres.tailles;
-    if (taille.isEmpty || standard.contains(taille)) return standard;
-    return [taille, ...standard];
+    final tailles = [
+      if (champ is List)
+        for (final t in champ)
+          if (lireTexte(t).trim().isNotEmpty) lireTexte(t).trim(),
+    ];
+    if (tailles.isNotEmpty) return tailles;
+    return [taille.isEmpty ? tailleUnique : taille];
   }
 
   /// Texte de la liste : « Taille unique », « Taille M », « Tailles S · L »
   /// ou, au-delà de trois tailles, « Tailles XS – XXL ».
   String get libelleTailles {
-    if (tailles.length == 1) {
-      final t = tailles.first;
-      return t == tailleUnique ? 'Taille unique' : 'Taille $t';
-    }
+    if (tailles.length == 1) return libelleTaille(tailles.first);
     final resume = tailles.length <= 3
         ? tailles.join(' · ')
         : '${tailles.first} – ${tailles.last}';

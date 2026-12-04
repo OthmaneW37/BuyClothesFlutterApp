@@ -1,6 +1,5 @@
-import 'dart:math';
+import 'package:material_ui/material_ui.dart';
 
-import 'package:flutter/material.dart';
 import '../models/utilisateur.dart';
 import '../models/vetement.dart';
 import '../services/firestore_service.dart';
@@ -8,19 +7,22 @@ import '../theme.dart';
 import '../widgets/vetement_card.dart';
 import 'detail_page.dart';
 
-class ListePage extends StatelessWidget {
+class ListePage extends StatefulWidget {
   final Utilisateur utilisateur;
-  ListePage({super.key, required this.utilisateur});
+  const ListePage({super.key, required this.utilisateur});
 
-  final _service = FirestoreService();
+  @override
+  State<ListePage> createState() => _ListePageState();
+}
 
-  /// Largeur maximale de la colonne, pour rester lisible sur grand écran.
-  static const _largeurMax = 460.0;
+class _ListePageState extends State<ListePage> {
+  /// Créé une seule fois : reconstruire la page ne relance pas la requête.
+  late final Stream<List<Vetement>> _vetements = FirestoreService().vetements();
 
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<List<Vetement>>(
-      stream: _service.vetements(),
+      stream: _vetements,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           debugPrint('Erreur liste : ${snapshot.error}');
@@ -30,13 +32,11 @@ class ListePage extends StatelessWidget {
           return const Center(child: CircularProgressIndicator());
         }
         final vetements = snapshot.data!;
-        if (vetements.isEmpty) {
-          return const Center(child: Text('Aucun vêtement disponible'));
-        }
+        if (vetements.isEmpty) return const _ListeVide();
         return LayoutBuilder(
           builder: (context, contraintes) {
             // La marge centre la colonne tout en laissant défiler toute la page.
-            final marge = max(24.0, (contraintes.maxWidth - _largeurMax) / 2);
+            final marge = margeLaterale(contraintes.maxWidth);
             return ListView.separated(
               // Retrouve la position après un passage par un autre onglet.
               key: const PageStorageKey('liste'),
@@ -45,6 +45,7 @@ class ListePage extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(height: 32),
               itemBuilder: (context, i) {
                 if (i == 0) return _EnTete(nombre: vetements.length);
+                final vetement = vetements[i - 1];
                 return InkWell(
                   borderRadius: BorderRadius.circular(20),
                   // US#3 : ouvrir le détail du vêtement
@@ -52,12 +53,12 @@ class ListePage extends StatelessWidget {
                     context,
                     MaterialPageRoute(
                       builder: (_) => DetailPage(
-                        vetement: vetements[i - 1],
-                        utilisateur: utilisateur,
+                        vetement: vetement,
+                        utilisateur: widget.utilisateur,
                       ),
                     ),
                   ),
-                  child: VetementCard(vetement: vetements[i - 1]),
+                  child: VetementCard(vetement: vetement),
                 );
               },
             );
@@ -87,19 +88,38 @@ class _EnTete extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
-          'Le vestiaire',
-          style: TextStyle(
-            fontSize: 38,
-            fontWeight: FontWeight.w300,
-            letterSpacing: -1,
-          ),
-        ),
+        const Text('Le vestiaire', style: styleTitrePage),
         Text(
           nombre > 1 ? '$nombre pièces à découvrir' : '1 pièce à découvrir',
           style: const TextStyle(color: AppColors.discret),
         ),
       ],
+    );
+  }
+}
+
+class _ListeVide extends StatelessWidget {
+  const _ListeVide();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(24),
+        child: Column(
+          children: [
+            Icon(Icons.checkroom_outlined, size: 64, color: AppColors.discret),
+            SizedBox(height: 16),
+            Text('Aucun vêtement disponible', style: TextStyle(fontSize: 18)),
+            SizedBox(height: 4),
+            Text(
+              'Ajoutez-en un depuis l’onglet « Profil ».',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.discret),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
