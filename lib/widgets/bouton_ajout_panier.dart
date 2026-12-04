@@ -1,12 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bouton « Ajouter au panier » : désactivé pendant l'enregistrement,
 /// puis affiche « Ajouté » un court instant avant d'appeler [onTermine].
 class BoutonAjoutPanier extends StatefulWidget {
   final Future<void> Function() onAjouter;
   final VoidCallback onTermine;
-  const BoutonAjoutPanier(
-      {super.key, required this.onAjouter, required this.onTermine});
+  const BoutonAjoutPanier({
+    super.key,
+    required this.onAjouter,
+    required this.onTermine,
+  });
 
   @override
   State<BoutonAjoutPanier> createState() => _BoutonAjoutPanierState();

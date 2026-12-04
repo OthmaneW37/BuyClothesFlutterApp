@@ -1,27 +1,30 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../models/grille_tailles.dart';
 import '../models/utilisateur.dart';
 import '../models/vetement.dart';
 import '../services/firestore_service.dart';
 import '../theme.dart';
+import '../utils/format.dart';
 import '../widgets/bouton_ajout_panier.dart';
 import '../widgets/photo_vetement.dart';
 
 class DetailPage extends StatefulWidget {
   final Vetement vetement;
   final Utilisateur utilisateur;
-  const DetailPage(
-      {super.key, required this.vetement, required this.utilisateur});
+  const DetailPage({
+    super.key,
+    required this.vetement,
+    required this.utilisateur,
+  });
 
   @override
   State<DetailPage> createState() => _DetailPageState();
 }
 
 class _DetailPageState extends State<DetailPage> {
-  /// Largeur maximale de la colonne, comme sur la liste.
-  static const _largeurMax = 460.0;
   static const _quantiteMax = 10;
 
   late final Vetement vetement = widget.vetement;
@@ -33,7 +36,7 @@ class _DetailPageState extends State<DetailPage> {
   @override
   Widget build(BuildContext context) {
     final ecran = MediaQuery.sizeOf(context);
-    final marge = max(24.0, (ecran.width - _largeurMax) / 2);
+    final marge = margeLaterale(ecran.width);
     // La photo laisse la place au choix de la taille et de la quantité.
     final hauteurPhoto = min(ecran.height * 0.4, 520.0);
 
@@ -58,7 +61,7 @@ class _DetailPageState extends State<DetailPage> {
           ),
           const SizedBox(height: 4),
           Text(
-            '${vetement.prix.toStringAsFixed(2).replaceAll('.', ',')} €',
+            formatPrix(vetement.prix),
             style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
@@ -75,7 +78,8 @@ class _DetailPageState extends State<DetailPage> {
               for (final taille in vetement.tailles)
                 ChoiceChip(
                   label: Text(
-                      taille == tailleUnique ? 'Taille unique' : taille),
+                    taille == tailleUnique ? 'Taille unique' : taille,
+                  ),
                   selected: taille == _taille,
                   onSelected: (_) => setState(() => _taille = taille),
                 ),
@@ -84,13 +88,16 @@ class _DetailPageState extends State<DetailPage> {
           const SizedBox(height: 16),
           Row(
             children: [
-              const Text('Quantité',
-                  style: TextStyle(color: AppColors.discret)),
+              const Text(
+                'Quantité',
+                style: TextStyle(color: AppColors.discret),
+              ),
               const Spacer(),
               IconButton.outlined(
                 tooltip: 'Diminuer',
-                onPressed:
-                    _quantite > 1 ? () => setState(() => _quantite--) : null,
+                onPressed: _quantite > 1
+                    ? () => setState(() => _quantite--)
+                    : null,
                 icon: const Icon(Icons.remove),
               ),
               SizedBox(
@@ -99,7 +106,9 @@ class _DetailPageState extends State<DetailPage> {
                   '$_quantite',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.w600),
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               IconButton.outlined(
