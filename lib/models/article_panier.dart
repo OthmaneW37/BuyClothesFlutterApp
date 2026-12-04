@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'lecture.dart';
+
 /// Un document de la collection `panier`.
 class ArticlePanier {
   final String id;
@@ -21,18 +23,23 @@ class ArticlePanier {
   });
 
   factory ArticlePanier.fromFirestore(
-      DocumentSnapshot<Map<String, dynamic>> doc) {
+    DocumentSnapshot<Map<String, dynamic>> doc,
+  ) {
     final data = doc.data()!;
+    final quantite = lireNombre(data['quantite']).toInt();
     return ArticlePanier(
       id: doc.id,
-      titre: data['titre'] as String? ?? '',
-      taille: data['taille']?.toString() ?? '',
-      prix: (data['prix'] as num?)?.toDouble() ?? 0,
+      titre: lireTexte(data['titre']),
+      taille: lireTexte(data['taille']),
+      prix: lireNombre(data['prix']),
       // Les articles ajoutés avant le choix de quantité comptent pour 1.
-      quantite: (data['quantite'] as num?)?.toInt() ?? 1,
-      image: data['image'] as String? ?? '',
+      quantite: quantite > 0 ? quantite : 1,
+      image: lireTexte(data['image']),
       // Nul un court instant, le temps que le serveur fixe la date.
-      ajouteLe: (data['ajouteLe'] as Timestamp?)?.toDate(),
+      ajouteLe: switch (data['ajouteLe']) {
+        Timestamp t => t.toDate(),
+        _ => null,
+      },
     );
   }
 }

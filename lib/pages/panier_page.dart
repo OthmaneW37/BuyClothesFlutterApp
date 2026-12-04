@@ -1,14 +1,12 @@
-import 'dart:math';
+import 'package:material_ui/material_ui.dart';
 
-import 'package:flutter/material.dart';
 import '../models/article_panier.dart';
+import '../models/grille_tailles.dart';
 import '../models/utilisateur.dart';
 import '../services/firestore_service.dart';
 import '../theme.dart';
+import '../utils/format.dart';
 import '../widgets/image_vetement.dart';
-
-String _formatPrix(double prix) =>
-    '${prix.toStringAsFixed(2).replaceAll('.', ',')} €';
 
 class PanierPage extends StatefulWidget {
   final Utilisateur utilisateur;
@@ -19,12 +17,10 @@ class PanierPage extends StatefulWidget {
 }
 
 class _PanierPageState extends State<PanierPage> {
-  /// Largeur maximale de la colonne, comme sur la liste.
-  static const _largeurMax = 460.0;
-
   final _service = FirestoreService();
-  late final Stream<List<ArticlePanier>> _panier =
-      _service.panier(widget.utilisateur.id);
+  late final Stream<List<ArticlePanier>> _panier = _service.panier(
+    widget.utilisateur.id,
+  );
 
   Future<void> _retirer(ArticlePanier article) async {
     try {
@@ -32,9 +28,9 @@ class _PanierPageState extends State<PanierPage> {
     } catch (e) {
       debugPrint('Erreur retrait panier : $e');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Erreur lors du retrait')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Erreur lors du retrait')));
     }
   }
 
@@ -51,24 +47,20 @@ class _PanierPageState extends State<PanierPage> {
           return const Center(child: CircularProgressIndicator());
         }
         final articles = snapshot.data!;
-        final total = articles.fold(0.0, (somme, a) => somme + a.prix * a.quantite);
+        final total = articles.fold(
+          0.0,
+          (somme, a) => somme + a.prix * a.quantite,
+        );
 
         return LayoutBuilder(
           builder: (context, contraintes) {
-            final marge = max(24.0, (contraintes.maxWidth - _largeurMax) / 2);
+            final marge = margeLaterale(contraintes.maxWidth);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
                   padding: EdgeInsets.fromLTRB(marge, 24, marge, 12),
-                  child: const Text(
-                    'Mon panier',
-                    style: TextStyle(
-                      fontSize: 38,
-                      fontWeight: FontWeight.w300,
-                      letterSpacing: -1,
-                    ),
-                  ),
+                  child: const Text('Mon panier', style: styleTitrePage),
                 ),
                 Expanded(
                   child: articles.isEmpty
@@ -105,8 +97,11 @@ class _PanierVide extends StatelessWidget {
         padding: EdgeInsets.all(24),
         child: Column(
           children: [
-            Icon(Icons.shopping_bag_outlined,
-                size: 64, color: AppColors.discret),
+            Icon(
+              Icons.shopping_bag_outlined,
+              size: 64,
+              color: AppColors.discret,
+            ),
             SizedBox(height: 16),
             Text('Votre panier est vide', style: TextStyle(fontSize: 18)),
             SizedBox(height: 4),
@@ -126,8 +121,11 @@ class _PanierVide extends StatelessWidget {
 class _LignePanier extends StatelessWidget {
   final ArticlePanier article;
   final VoidCallback onRetirer;
-  const _LignePanier(
-      {super.key, required this.article, required this.onRetirer});
+  const _LignePanier({
+    super.key,
+    required this.article,
+    required this.onRetirer,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -152,16 +150,34 @@ class _LignePanier extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 4),
-                Text('Taille ${article.taille} · Quantité ${article.quantite}',
-                    style: const TextStyle(color: AppColors.discret)),
-                const SizedBox(height: 4),
                 Text(
-                  _formatPrix(article.prix * article.quantite),
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w700, color: AppColors.accent),
+                  libelleTaille(article.taille),
+                  style: const TextStyle(color: AppColors.discret),
+                ),
+                const SizedBox(height: 4),
+                // Prix unitaire, suivi de la quantité quand elle dépasse 1.
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: formatPrix(article.prix),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.accent,
+                        ),
+                      ),
+                      if (article.quantite > 1)
+                        TextSpan(
+                          text: '  × ${article.quantite}',
+                          style: const TextStyle(color: AppColors.discret),
+                        ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -195,7 +211,7 @@ class _Total extends StatelessWidget {
         children: [
           const Text('Total', style: TextStyle(fontSize: 18)),
           Text(
-            _formatPrix(total),
+            formatPrix(total),
             style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
           ),
         ],
