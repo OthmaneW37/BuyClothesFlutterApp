@@ -1,10 +1,10 @@
-import 'dart:math';
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+
 import '../models/profil.dart';
 import '../models/utilisateur.dart';
 import '../services/firestore_service.dart';
+import '../theme.dart';
 import 'ajout_vetement_page.dart';
 import 'login_page.dart';
 
@@ -17,9 +17,6 @@ class ProfilPage extends StatefulWidget {
 }
 
 class _ProfilPageState extends State<ProfilPage> {
-  /// Largeur maximale de la colonne, comme sur les autres pages.
-  static const _largeurMax = 460.0;
-
   final _service = FirestoreService();
   final _formulaire = GlobalKey<FormState>();
   late final _login = TextEditingController(text: widget.utilisateur.login);
@@ -77,15 +74,21 @@ class _ProfilPageState extends State<ProfilPage> {
     _anniversaire.text = date == null
         ? ''
         : '${date.day.toString().padLeft(2, '0')}/'
-            '${date.month.toString().padLeft(2, '0')}/${date.year}';
+              '${date.month.toString().padLeft(2, '0')}/${date.year}';
   }
 
   Future<void> _choisirDate() async {
+    final premiere = DateTime(1900);
+    final derniere = DateTime.now();
+    // Une date incohérente en base ne doit pas bloquer le calendrier.
+    var initiale = _date ?? DateTime(2000);
+    if (initiale.isBefore(premiere)) initiale = premiere;
+    if (initiale.isAfter(derniere)) initiale = derniere;
     final date = await showDatePicker(
       context: context,
-      initialDate: _date ?? DateTime(2000),
-      firstDate: DateTime(1900),
-      lastDate: DateTime.now(),
+      initialDate: initiale,
+      firstDate: premiere,
+      lastDate: derniere,
       helpText: 'Date d’anniversaire',
       cancelText: 'Annuler',
       confirmText: 'OK',
@@ -94,8 +97,7 @@ class _ProfilPageState extends State<ProfilPage> {
   }
 
   void _message(String texte) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(texte)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texte)));
   }
 
   Future<void> _valider() async {
@@ -167,7 +169,7 @@ class _ProfilPageState extends State<ProfilPage> {
 
     return LayoutBuilder(
       builder: (context, contraintes) {
-        final marge = max(24.0, (contraintes.maxWidth - _largeurMax) / 2);
+        final marge = margeLaterale(contraintes.maxWidth);
         return SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(marge, 24, marge, 32),
           child: Form(
@@ -175,14 +177,7 @@ class _ProfilPageState extends State<ProfilPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Mon profil',
-                  style: TextStyle(
-                    fontSize: 38,
-                    fontWeight: FontWeight.w300,
-                    letterSpacing: -1,
-                  ),
-                ),
+                const Text('Mon profil', style: styleTitrePage),
                 const SizedBox(height: 24),
                 if (_erreur)
                   const Padding(
@@ -190,8 +185,12 @@ class _ProfilPageState extends State<ProfilPage> {
                     child: Text('Impossible de charger le profil'),
                   )
                 else ...[
-                  _champ('Login', _login,
-                      icone: Icons.person_outline, lectureSeule: true),
+                  _champ(
+                    'Login',
+                    _login,
+                    icone: Icons.person_outline,
+                    lectureSeule: true,
+                  ),
                   _champ(
                     'Password',
                     _password,
@@ -201,16 +200,27 @@ class _ProfilPageState extends State<ProfilPage> {
                         ? 'Le mot de passe est obligatoire'
                         : null,
                   ),
-                  _champ('Anniversaire', _anniversaire,
-                      icone: Icons.cake_outlined,
-                      lectureSeule: true, onTap: _choisirDate),
+                  _champ(
+                    'Anniversaire',
+                    _anniversaire,
+                    icone: Icons.cake_outlined,
+                    lectureSeule: true,
+                    onTap: _choisirDate,
+                  ),
                   _champ('Adresse', _adresse, icone: Icons.home_outlined),
                   _champ(
                     'Code postal',
                     _codePostal,
                     icone: Icons.markunread_mailbox_outlined,
                     clavier: TextInputType.number,
-                    filtres: [FilteringTextInputFormatter.digitsOnly],
+                    filtres: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(5),
+                    ],
+                    validateur: (v) =>
+                        (v != null && v.isNotEmpty && v.length != 5)
+                        ? 'Le code postal contient 5 chiffres'
+                        : null,
                   ),
                   _champ('Ville', _ville, icone: Icons.location_city_outlined),
                   FilledButton(
