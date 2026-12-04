@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../models/profil.dart';
 import '../models/utilisateur.dart';
 import '../services/firestore_service.dart';
+import 'ajout_vetement_page.dart';
 import 'login_page.dart';
 
 class ProfilPage extends StatefulWidget {
@@ -223,6 +224,18 @@ class _ProfilPageState extends State<ProfilPage> {
                   ),
                   const SizedBox(height: 12),
                 ],
+                // US#6
+                FilledButton.tonalIcon(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const AjoutVetementPage(),
+                    ),
+                  ),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Ajouter un vêtement'),
+                ),
+                const SizedBox(height: 12),
                 OutlinedButton(
                   onPressed: _seDeconnecter,
                   child: const Text('Se déconnecter'),

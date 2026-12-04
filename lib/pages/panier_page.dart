@@ -5,6 +5,7 @@ import '../models/article_panier.dart';
 import '../models/utilisateur.dart';
 import '../services/firestore_service.dart';
 import '../theme.dart';
+import '../widgets/image_vetement.dart';
 
 String _formatPrix(double prix) =>
     '${prix.toStringAsFixed(2).replaceAll('.', ',')} €';
@@ -138,18 +139,7 @@ class _LignePanier extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             child: ColoredBox(
               color: AppColors.trait,
-              child: Image.network(
-                article.image,
-                width: 72,
-                height: 90,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const SizedBox(
-                  width: 72,
-                  height: 90,
-                  child: Icon(Icons.image_not_supported_outlined,
-                      color: AppColors.discret),
-                ),
-              ),
+              child: ImageVetement(article.image, width: 72, height: 90),
             ),
           ),
           const SizedBox(width: 16),

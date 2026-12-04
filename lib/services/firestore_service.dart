@@ -33,6 +33,25 @@ class FirestoreService {
         .update(profil.toFirestore());
   }
 
+  /// US#6 : ajoute un vêtement à la vente
+  Future<void> ajouterVetement({
+    required String titre,
+    required String categorie,
+    required List<String> tailles,
+    required String marque,
+    required int prix,
+    required String image,
+  }) {
+    return _db.collection('vetements').add({
+      'titre': titre,
+      'categorie': categorie,
+      'tailles': tailles,
+      'marque': marque,
+      'prix': prix,
+      'image': image,
+    });
+  }
+
   /// US#2 : flux temps réel de tous les vêtements
   Stream<List<Vetement>> vetements() {
     return _db.collection('vetements').snapshots().map(

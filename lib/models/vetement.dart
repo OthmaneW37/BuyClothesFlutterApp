@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'grille_tailles.dart';
 
 class Vetement {
   final String id;
@@ -38,21 +39,29 @@ class Vetement {
     );
   }
 
-  /// Le champ `tailles` (tableau) de Firestore, sinon une grille standard
-  /// choisie selon que la taille du vêtement est un nombre ou une lettre.
+  /// Le champ `tailles` (tableau) de Firestore. Les anciens vêtements, qui
+  /// n'ont qu'une `taille`, reçoivent une grille standard.
   static List<String> _lireTailles(Object? champ, String taille) {
     if (champ is List && champ.isNotEmpty) {
       return champ.map((t) => t.toString()).toList();
     }
     final standard = int.tryParse(taille) != null
-        ? [for (var t = 36; t <= 46; t += 2) '$t']
-        : ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+        ? GrilleTailles.chiffres.tailles
+        : GrilleTailles.lettres.tailles;
     if (taille.isEmpty || standard.contains(taille)) return standard;
     return [taille, ...standard];
   }
 
-  /// Résumé affiché dans la liste, par exemple « XS – XXL ».
-  String get resumeTailles => tailles.length > 1
-      ? '${tailles.first} – ${tailles.last}'
-      : tailles.join();
+  /// Texte de la liste : « Taille unique », « Taille M », « Tailles S · L »
+  /// ou, au-delà de trois tailles, « Tailles XS – XXL ».
+  String get libelleTailles {
+    if (tailles.length == 1) {
+      final t = tailles.first;
+      return t == tailleUnique ? 'Taille unique' : 'Taille $t';
+    }
+    final resume = tailles.length <= 3
+        ? tailles.join(' · ')
+        : '${tailles.first} – ${tailles.last}';
+    return 'Tailles $resume';
+  }
 }

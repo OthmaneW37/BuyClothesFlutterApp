@@ -44,7 +44,7 @@ class VetementCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            _PastilleTaille(taille: vetement.resumeTailles),
+            _PastilleTaille(texte: vetement.libelleTailles),
           ],
         ),
       ],
@@ -77,8 +77,8 @@ class _EtiquettePrix extends StatelessWidget {
 }
 
 class _PastilleTaille extends StatelessWidget {
-  final String taille;
-  const _PastilleTaille({required this.taille});
+  final String texte;
+  const _PastilleTaille({required this.texte});
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +89,7 @@ class _PastilleTaille extends StatelessWidget {
         borderRadius: BorderRadius.circular(30),
       ),
       child: Text(
-        'Tailles $taille',
+        texte,
         style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
       ),
     );

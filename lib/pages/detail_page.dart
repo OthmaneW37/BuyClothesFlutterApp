@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../models/grille_tailles.dart';
 import '../models/utilisateur.dart';
 import '../models/vetement.dart';
 import '../services/firestore_service.dart';
@@ -73,7 +74,8 @@ class _DetailPageState extends State<DetailPage> {
             children: [
               for (final taille in vetement.tailles)
                 ChoiceChip(
-                  label: Text(taille),
+                  label: Text(
+                      taille == tailleUnique ? 'Taille unique' : taille),
                   selected: taille == _taille,
                   onSelected: (_) => setState(() => _taille = taille),
                 ),
