@@ -1,5 +1,5 @@
 name: buyclothes
-description: "A new Flutter project."
+description: "Boutique vêtements : TP Flutter et Firebase (M2 MIAGE)."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -37,8 +37,6 @@ dependencies:
   cupertino_icons: ^1.0.8
   firebase_core: ^5.2.0
   cloud_firestore: ^7.2.0
-  flutter_localizations:
-    sdk: flutter
   firebase_ai: ^5.2.0
   image_picker: ^1.2.4
 

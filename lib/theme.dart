@@ -1,7 +1,23 @@
-import 'package:flutter/material.dart';
+import 'dart:math';
+
+import 'package:material_ui/material_ui.dart';
 
 /// Nom affiché dans toute l'application.
 const nomApp = 'Boutique vêtements';
+
+/// Largeur maximale du contenu, pour rester lisible sur grand écran.
+const largeurContenu = 460.0;
+
+/// Marge latérale qui centre le contenu sur un écran de cette largeur.
+double margeLaterale(double largeurEcran) =>
+    max(24.0, (largeurEcran - largeurContenu) / 2);
+
+/// Grand titre en haut des pages.
+const styleTitrePage = TextStyle(
+  fontSize: 38,
+  fontWeight: FontWeight.w300,
+  letterSpacing: -1,
+);
 
 /// Palette de l'application : fond crème, texte encre, accent terracotta.
 abstract final class AppColors {
